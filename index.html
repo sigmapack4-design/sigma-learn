@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGMA Learn — Turn Any YouTube Video Into a Course</title>
+<meta name="description" content="SIGMA Learn: paste a YouTube lecture, get structured lessons, a placement test, quizzes with timestamp rewind, and timestamped notes. No downloads, no distractions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#0A0A0A;--panel:#141414;--panel2:#1B1B1B;--gold:#D4AF37;--maroon:#7A0C1D;--text:#F2F2F2;--muted:#A8A8A8;--line:#262626;--green:#2FA866;--red:#C0392B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55}
+  h1,h2,h3,.brand{font-family:"Plus Jakarta Sans",Inter,sans-serif}
+  a{color:var(--gold)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;background:var(--black);z-index:20}
+  header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:20px;letter-spacing:.5px}
+  .brand span{color:var(--gold)}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+  .streak{margin-left:auto;font-size:13px;color:var(--gold);font-weight:600}
+  .hero{padding:36px 0 8px}
+  .hero h1{font-size:34px;line-height:1.2;font-weight:800}
+  .hero h1 span{color:var(--gold)}
+  .hero p{color:var(--muted);margin-top:10px;max-width:640px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input,select,textarea{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:11px 12px;font-size:14px;font-family:inherit}
+  button{background:var(--gold);color:#111;border:0;border-radius:8px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+  button.small{padding:7px 12px;font-size:13px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}.hero h1{font-size:26px}}
+  .player{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .player iframe{width:100%;height:100%;border:0}
+  .lesson{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:10px;cursor:pointer;background:var(--panel2)}
+  .lesson.active{border-color:var(--gold)}
+  .lesson .time{color:var(--gold);font-weight:700;font-size:13px;white-space:nowrap;padding-top:2px}
+  .lesson .lt{font-weight:600;font-size:14px}
+  .lesson .lm{font-size:12px;color:var(--muted)}
+  .badge{font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+  .badge.known{background:#12351F;color:#7BDFA4}
+  .badge.learn{background:#3A2A00;color:var(--gold)}
+  .badge.done{background:var(--gold);color:#111}
+  .quiz-q{font-weight:700;margin:12px 0 8px}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px;margin-top:8px;font-weight:500}
+  .opt.correct{border-color:var(--green);background:#0F2A1A}
+  .opt.wrong{border-color:var(--red);background:#2A1210}
+  .note{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:8px;background:var(--panel2);cursor:pointer}
+  .note .nt{color:var(--gold);font-weight:700;font-size:13px;white-space:nowrap}
+  .tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .tabs button{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .tabs button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .plan-day{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .plan-day b{color:var(--gold)}
+  .hidden{display:none}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0;color:var(--muted);font-size:13px}
+  .pill{display:inline-block;background:var(--maroon);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">SIGMA <span>LEARN</span><span class="pill">PROTOTYPE v1</span></div>
+  <span class="tag">YouTube embed only — no video download</span>
+  <span class="streak" id="streak">Streak: 1 day</span>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Turn any YouTube video into a course you <span>actually finish.</span></h1>
+    <p>Structured lessons, a placement test that skips what you already know, quizzes with timestamp rewind, and notes pinned to the exact second. Paste a link to start — the demo course below is already loaded.</p>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <input id="urlInput" type="url" placeholder="Paste a YouTube link — e.g. https://www.youtube.com/watch?v=l8pRSuU81PU" value="https://www.youtube.com/watch?v=l8pRSuU81PU">
+      <button id="loadBtn">Load video</button>
+      <button class="ghost" id="chaptersBtn">Paste chapters</button>
+    </div>
+    <p class="hint">Chapters come from the video's own description timestamps (paste them with "Paste chapters") — or add lessons one by one below. Quizzes are written per lesson; the demo course ships with quizzes for its first lessons.</p>
+    <div id="chapterBox" class="hidden" style="margin-top:12px">
+      <textarea id="chapterText" rows="5" placeholder="00:00:00 intro&#10;00:03:39 exploring the checkpoint&#10;00:13:47 SECTION 1: implementing the GPT-2 nn.Module"></textarea>
+      <div class="row" style="margin-top:10px"><button id="parseChapters" class="small">Build lessons from these chapters</button></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2 id="courseTitle">Let's reproduce GPT-2 (124M) — Andrej Karpathy</h2>
+        <p class="hint" id="courseMeta">4-hour build-along · 10 lessons from the video's own chapters · quizzes on key lessons</p>
+        <div class="player" style="margin-top:14px"><div id="player"></div></div>
+        <div class="row" style="margin-top:12px">
+          <button id="placementBtn">Take the 2-minute placement test</button>
+          <button class="ghost" id="completeBtn">Mark this lesson complete</button>
+        </div>
+        <p class="hint" id="progressLine">Progress: 0 of 10 lessons complete</p>
+      </section>
+
+      <section class="card" id="quizCard">
+        <h2>Lesson quiz</h2>
+        <p class="hint" id="quizHint">Pick a lesson to see its quiz. A wrong answer rewinds the player to the exact moment that explains it.</p>
+        <div id="quizBox"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="tabs" style="margin-top:0">
+          <button class="on" data-tab="lessons">Lessons</button>
+          <button data-tab="notes">My notes</button>
+          <button data-tab="plan">Daily plan</button>
+        </div>
+        <div id="tab-lessons"><div id="lessonList"></div>
+          <div class="row" style="margin-top:12px">
+            <input id="newLessonTitle" type="text" placeholder="New lesson title">
+            <input id="newLessonTime" type="text" placeholder="Start 0:00" style="min-width:90px;flex:0 0 110px">
+            <button class="small" id="addLesson">Add</button>
+          </div>
+        </div>
+        <div id="tab-notes" class="hidden">
+          <div class="row" style="margin-top:12px">
+            <input id="noteInput" type="text" placeholder="Write a note — it pins to the current second">
+            <button class="small" id="addNote">Add note</button>
+          </div>
+          <div id="noteList"></div>
+        </div>
+        <div id="tab-plan" class="hidden">
+          <div class="row" style="margin-top:12px">
+            <select id="dailyMins"><option value="30">30 min / day</option><option value="60" selected>60 min / day</option><option value="120">120 min / day</option></select>
+            <button class="small" id="buildPlan">Build my plan</button>
+          </div>
+          <div id="planBox" style="margin-top:8px"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card hidden" id="placementCard">
+    <h2>Placement test — skip what you already know</h2>
+    <p class="hint">4 quick questions. Score 3 or more and the intro lessons are marked "Known" for you.</p>
+    <div id="placementBox"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  SIGMA Learn — prototype built for Yawar Rawi. Demo course: "Let's reproduce GPT-2 (124M)" by Andrej Karpathy, embedded from YouTube with the creator's own chapter timestamps. No video is downloaded or re-hosted. Name, colours and demo video can all change — this file is a working starting point, not a launch.
+</div></footer>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+"use strict";
+/* ---------- data: demo course chapters, copied from the video's own description ---------- */
+const DEMO_VIDEO = "l8pRSuU81PU";
+const DEMO_CHAPTERS = [
+  ["intro: Let's reproduce GPT-2 (124M)", "00:00:00"],
+  ["exploring the GPT-2 (124M) OpenAI checkpoint", "00:03:39"],
+  ["SECTION 1: implementing the GPT-2 nn.Module", "00:13:47"],
+  ["loading the huggingface/GPT-2 parameters", "00:28:08"],
+  ["implementing the forward pass to get logits", "00:31:00"],
+  ["sampling init, prefix tokens, tokenization", "00:33:31"],
+  ["sampling loop", "00:37:02"],
+  ["let's train: data batches (B,T) to logits (B,T,C)", "00:45:50"],
+  ["cross entropy loss", "00:52:53"],
+  ["optimization loop: overfit a single batch", "00:56:42"]
+];
+/* Quizzes are hand-written for this demo video, each tied to its lesson's timestamp. */
+const QUIZZES = {
+  0: [{q: "This course reproduces which model, from scratch?", opts: ["GPT-2 (124M)", "GPT-3 (175B)", "BERT Base", "LLaMA 7B"], a: 0}],
+  1: [{q: "Before building, the video first explores what?", opts: ["The OpenAI GPT-2 (124M) checkpoint", "A random PyTorch tutorial", "The GPT-3 paper only", "A CUDA kernel"], a: 0}],
+  2: [{q: "Section 1 implements GPT-2 as what in PyTorch?", opts: ["An nn.Module", "A raw CUDA file", "A Hugging Face pipeline", "A Jupyter widget"], a: 0}],
+  8: [{q: "Which loss is used to train the model in this section?", opts: ["Cross entropy loss", "Mean squared error", "Hinge loss", "CTC loss"], a: 0}]
+};
+const PLACEMENT = [
+  {q: "What does GPT stand for?", opts: ["Generative Pre-trained Transformer", "General Purpose Technology", "Gradient Processing Tool", "Graph Prediction Transformer"], a: 0},
+  {q: "Which paper introduced the Transformer?", opts: ["Attention Is All You Need", "BERT: Pre-training of Deep Bidirectional Transformers", "GPT-2: Language Models are Unsupervised Multitask Learners", "ResNet: Deep Residual Learning"], a: 0},
+  {q: "In training, cross entropy measures…", opts: ["How far the predicted token distribution is from the true one", "The size of the model in bytes", "The speed of the GPU", "The number of attention heads"], a: 0},
+  {q: "What does DDP stand for in distributed training?", opts: ["Distributed Data Parallel", "Deep Decoder Pipeline", "Dynamic Data Partition", "Direct Device Protocol"], a: 0}
+];
+/* ---------- state ---------- */
+const store = JSON.parse(localStorage.getItem("sigma-learn-v1") || "{}");
+let lessons = (store.lessons || DEMO_CHAPTERS).map(c => ({title: c[0], start: toSec(c[1])}));
+let known = new Set(store.known || []);
+let done = new Set(store.done || []);
+let notes = store.notes || [];
+let videoId = store.videoId || DEMO_VIDEO;
+let current = 0, player = null, duration = 0;
+function save(){ localStorage.setItem("sigma-learn-v1", JSON.stringify({lessons: lessons.map(l => [l.title, fmt(l.start)]), known: [...known], done: [...done], notes, videoId})); }
+function toSec(t){ const p = t.trim().split(":").map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1]; }
+function fmt(s){ s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60; return h ? h+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0") : m+":"+String(sec).padStart(2,"0"); }
+function lessonEnd(i){ return i+1 < lessons.length ? lessons[i+1].start : (duration || lessons[i].start + 600); }
+function lessonMins(i){ return Math.max(1, Math.round((lessonEnd(i)-lessons[i].start)/60)); }
+/* ---------- player ---------- */
+function onYouTubeIframeAPIReady(){
+  player = new YT.Player("player", {videoId, playerVars: {rel: 0, modestbranding: 1},
+    events: {onReady: e => { duration = e.target.getDuration() || 0; renderLessons(); renderProgress(); }}});
+}
+function seekTo(sec){ if (player && player.seekTo) { player.seekTo(sec, true); player.playVideo(); } }
+function loadVideo(id){
+  videoId = id; known = new Set(); done = new Set(); current = 0;
+  if (player && player.loadVideoById) player.loadVideoById(id);
+  document.getElementById("courseTitle").textContent = "YouTube video " + id;
+  document.getElementById("courseMeta").textContent = "Add lessons from its chapters (Paste chapters) or one by one.";
+  save(); renderLessons(); renderQuiz(); renderProgress();
+}
+document.getElementById("loadBtn").onclick = () => {
+  const m = document.getElementById("urlInput").value.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);
+  if (!m) { alert("That link did not contain a YouTube video ID. Paste a normal watch link."); return; }
+  loadVideo(m[1]);
+};
+/* ---------- lessons ---------- */
+function renderLessons(){
+  const box = document.getElementById("lessonList"); box.innerHTML = "";
+  lessons.forEach((l, i) => {
+    const d = document.createElement("div");
+    d.className = "lesson" + (i === current ? " active" : "");
+    const status = done.has(i) ? '<span class="badge done">Done</span>' : known.has(i) ? '<span class="badge known">Known</span>' : '<span class="badge learn">To learn</span>';
+    d.innerHTML = '<span class="time">' + fmt(l.start) + '</span><div><div class="lt">' + (i+1) + ". " + escapeHtml(l.title) + status + '</div><div class="lm">~' + lessonMins(i) + ' min · ends ' + fmt(lessonEnd(i)) + '</div></div>';
+    d.onclick = () => { current = i; seekTo(l.start); renderLessons(); renderQuiz(); };
+    box.appendChild(d);
+  });
+  renderProgress();
+}
+function renderProgress(){
+  const el = document.getElementById("progressLine");
+  if (el) el.textContent = "Progress: " + done.size + " of " + lessons.length + " lessons complete" + (known.size ? " · " + known.size + " skipped as known" : "");
+}
+document.getElementById("completeBtn").onclick = () => { done.add(current); save(); renderLessons(); };
+document.getElementById("addLesson").onclick = () => {
+  const t = document.getElementById("newLessonTitle").value.trim();
+  const s = document.getElementById("newLessonTime").value.trim();
+  if (!t || !s) { alert("Lesson title and start time both needed — e.g. 12:34"); return; }
+  lessons.push({title: t, start: toSec(s)}); lessons.sort((a,b) => a.start - b.start);
+  document.getElementById("newLessonTitle").value = ""; document.getElementById("newLessonTime").value = "";
+  save(); renderLessons();
+};
+/* chapters paste */
+document.getElementById("chaptersBtn").onclick = () => document.getElementById("chapterBox").classList.toggle("hidden");
+document.getElementById("parseChapters").onclick = () => {
+  const lines = document.getElementById("chapterText").value.split("\n").map(x => x.trim()).filter(Boolean);
+  const parsed = [];
+  lines.forEach(line => { const m = line.match(/(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)/); if (m) parsed.push({title: m[2].trim(), start: toSec(m[1])}); });
+  if (!parsed.length) { alert("No timestamps found. Use lines like 00:13:47 Section title"); return; }
+  lessons = parsed.sort((a,b) => a.start - b.start); current = 0; known = new Set(); done = new Set();
+  save(); renderLessons(); renderQuiz();
+};
+/* ---------- quiz ---------- */
+function renderQuiz(){
+  const box = document.getElementById("quizBox");
+  const qs = QUIZZES[current];
+  const hint = document.getElementById("quizHint");
+  if (!qs) {
+    hint.textContent = "Lesson " + (current+1) + " (" + lessons[current].title + ") has no quiz yet — add one in the creator step, or take the lesson and mark it complete.";
+    box.innerHTML = ""; return;
+  }
+  hint.textContent = "Lesson " + (current+1) + ": " + lessons[current].title + " — starts " + fmt(lessons[current].start);
+  box.innerHTML = "";
+  qs.forEach((item, qi) => {
+    const qEl = document.createElement("div");
+    qEl.innerHTML = '<div class="quiz-q">' + (qi+1) + ". " + escapeHtml(item.q) + '</div>';
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = opt;
+      b.onclick = () => {
+        qEl.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        if (oi === item.a) { b.classList.add("correct"); }
+        else {
+          b.classList.add("wrong");
+          qEl.querySelectorAll(".opt")[item.a].classList.add("correct");
+          const r = document.createElement("button");
+          r.className = "ghost small"; r.style.marginTop = "10px";
+          r.textContent = "Wrong — rewind to " + fmt(lessons[current].start) + " where it is explained";
+          r.onclick = () => seekTo(lessons[current].start);
+          qEl.appendChild(r);
+        }
+      };
+      qEl.appendChild(b);
+    });
+    box.appendChild(qEl);
+  });
+}
+/* ---------- placement test ---------- */
+document.getElementById("placementBtn").onclick = () => {
+  const card = document.getElementById("placementCard"); card.classList.remove("hidden");
+  card.scrollIntoView({behavior: "smooth"});
+  const box = document.getElementById("placementBox"); box.innerHTML = "";
+  let score = 0, answered = 0;
+  PLACEMENT.forEach((item, qi) => {
+    const qEl = document.createElement("div");
+    qEl.innerHTML = '<div class="quiz-q">' + (qi+1) + ". " + escapeHtml(item.q) + '</div>';
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = opt;
+      b.onclick = () => {
+        qEl.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        if (oi === item.a) { score++; b.classList.add("correct"); } else { b.classList.add("wrong"); qEl.querySelectorAll(".opt")[item.a].classList.add("correct"); }
+        answered++;
+        if (answered === PLACEMENT.length) {
+          const res = document.createElement("p");
+          res.className = "hint"; res.style.marginTop = "14px";
+          if (score >= 3) {
+            known.add(0); known.add(1); save();
+            res.textContent = "Score " + score + "/4 — strong start. Lessons 1–2 marked Known and skipped; start at Lesson 3 (Section 1).";
+          } else {
+            res.textContent = "Score " + score + "/4 — start from Lesson 1, the course builds from the basics.";
+          }
+          box.appendChild(res); renderLessons();
+        }
+      };
+      qEl.appendChild(b);
+    });
+    box.appendChild(qEl);
+  });
+};
+/* ---------- notes ---------- */
+document.getElementById("addNote").onclick = () => {
+  const text = document.getElementById("noteInput").value.trim();
+  if (!text) return;
+  const t = player && player.getCurrentTime ? Math.floor(player.getCurrentTime()) : lessons[current].start;
+  notes.push({t, text}); document.getElementById("noteInput").value = "";
+  save(); renderNotes();
+};
+function renderNotes(){
+  const box = document.getElementById("noteList"); box.innerHTML = "";
+  if (!notes.length) { box.innerHTML = '<p class="hint">No notes yet. Notes pin to the exact second you were watching.</p>'; return; }
+  notes.slice().sort((a,b) => a.t - b.t).forEach(n => {
+    const d = document.createElement("div");
+    d.className = "note";
+    d.innerHTML = '<span class="nt">' + fmt(n.t) + '</span><div>' + escapeHtml(n.text) + '</div>';
+    d.onclick = () => seekTo(n.t);
+    box.appendChild(d);
+  });
+}
+/* ---------- daily plan ---------- */
+document.getElementById("buildPlan").onclick = () => {
+  const mins = +document.getElementById("dailyMins").value;
+  const box = document.getElementById("planBox"); box.innerHTML = "";
+  let day = 1, used = 0, items = [];
+  const flush = () => { if (items.length) { const d = document.createElement("div"); d.className = "plan-day"; d.innerHTML = "<b>Day " + day + "</b> — " + used + " min: " + items.join(" · "); box.appendChild(d); day++; used = 0; items = []; } };
+  lessons.forEach((l, i) => {
+    const m = lessonMins(i);
+    if (used + m > mins && items.length) flush();
+    used += m; items.push("L" + (i+1) + " " + escapeHtml(l.title.slice(0, 34)));
+  });
+  flush();
+  const total = lessons.reduce((s, _, i) => s + lessonMins(i), 0);
+  const sum = document.createElement("p");
+  sum.className = "hint"; sum.textContent = "Total ~" + total + " min at " + mins + " min/day = " + (day-1) + " days to finish.";
+  box.appendChild(sum);
+};
+/* ---------- tabs / streak ---------- */
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    ["lessons","notes","plan"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== b.dataset.tab));
+  };
+});
+(function streak(){
+  const today = new Date().toDateString();
+  const last = store.lastVisit;
+  let n = store.streakDays || 1;
+  if (last && last !== today) { const y = new Date(); y.setDate(y.getDate()-1); n = (last === y.toDateString()) ? n+1 : 1; }
+  store.lastVisit = today; store.streakDays = n;
+  localStorage.setItem("sigma-learn-v1", JSON.stringify({...store, lastVisit: today, streakDays: n}));
+  document.getElementById("streak").textContent = "Streak: " + n + (n === 1 ? " day" : " days");
+})();
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+renderLessons(); renderQuiz(); renderNotes();
+</script>
+</body>
+</html>
